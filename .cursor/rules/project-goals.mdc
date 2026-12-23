@@ -15,4 +15,6 @@ This site exists to display:
 - **Standards** — Markup and styles must follow the latest standards, validate (e.g. html-validate, stylelint), and remain viewable in current major browsers.
 - **Simplicity** — All elements (HTML, CSS, and anything else) must be simple, minimalist, free of cruft, easy to read, and generally elegant.
 
+These goals govern the main page (`index.html`, `style.css`). `/gpu/` is a deliberate exception: a WebGPU rendering of the same cup that uses JavaScript and a canvas. It must stay self-contained under `gpu/`, and the main page must not link to it or load anything from it.
+
 When changing HTML or CSS, ensure these goals are still met and that centering/scaling work in real browsers (e.g. test with `<img>` for SVGs if `<object>` does not scale or center reliably).

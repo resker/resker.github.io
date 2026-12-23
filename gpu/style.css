@@ -33,6 +33,15 @@ canvas:active {
   cursor: grabbing;
 }
 
+canvas:focus-visible {
+  outline: 2px solid;
+  outline-offset: -4px;
+}
+
+[hidden] {
+  display: none;
+}
+
 p {
   margin: 0 1rem;
   text-align: center;
