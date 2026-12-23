@@ -21,21 +21,24 @@ main {
   display: flex;
 }
 
-canvas {
-  display: block;
-  width: 100vw;
-  height: 100dvh;
+:root:has(canvas) {
   touch-action: none;
   cursor: grab;
 }
 
-canvas:active {
+:root:has(canvas):active {
   cursor: grabbing;
+}
+
+canvas {
+  display: block;
+  width: 70vmin;
+  height: 70vmin;
 }
 
 canvas:focus-visible {
   outline: 2px solid;
-  outline-offset: -4px;
+  outline-offset: 4px;
 }
 
 [hidden] {

@@ -375,16 +375,17 @@ async function main() {
     schedule();
   };
 
-  canvas.addEventListener('pointerdown', (e) => { dragging = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); }, { signal });
-  canvas.addEventListener('pointermove', (e) => {
+  // The canvas covers only the middle of the page, so a drag may start anywhere.
+  addEventListener('pointerdown', (e) => { dragging = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); }, { signal });
+  addEventListener('pointermove', (e) => {
     if (!dragging) return;
     orbit((e.clientX - dragging.x) * 0.01, (e.clientY - dragging.y) * 0.01);
     dragging = { x: e.clientX, y: e.clientY };
   }, { signal });
-  canvas.addEventListener('pointerup', () => { dragging = null; }, { signal });
-  canvas.addEventListener('pointercancel', () => { dragging = null; }, { signal });
+  addEventListener('pointerup', () => { dragging = null; }, { signal });
+  addEventListener('pointercancel', () => { dragging = null; }, { signal });
   canvas.addEventListener('pointerenter', () => { hover = true; }, { signal });
-  canvas.addEventListener('pointerleave', () => { hover = false; dragging = null; }, { signal });
+  canvas.addEventListener('pointerleave', () => { hover = false; }, { signal });
   canvas.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
     if (!step) return;
@@ -404,9 +405,8 @@ async function main() {
   // Render targets, rebuilt on resize.
   let rt = null, size = [0, 0];
   const resize = () => {
-    // Cap the internal resolution at 1.5x DPR and the pixel budget; MSAA
-    // hides the difference.
-    let dpr = Math.min(devicePixelRatio, 1.5);
+    // Cap the internal resolution at 2x DPR and the pixel budget.
+    let dpr = Math.min(devicePixelRatio, 2);
     const px = canvas.clientWidth * canvas.clientHeight * dpr * dpr;
     if (px > pixelBudget) dpr *= Math.sqrt(pixelBudget / px);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
@@ -450,9 +450,11 @@ async function main() {
     const dist = 5.9, target = [0, 0.65, 0];
     const eye = [target[0] + Math.sin(yaw) * Math.cos(pitch) * dist, target[1] + Math.sin(pitch) * dist, target[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
     const aspect = size[0] / size[1];
-    // Sized like the flat page: the whole scene spans ~40% of the shorter
-    // dimension (a wider FOV at the same distance keeps the same perspective).
-    const fov = 2 * Math.atan(Math.tan(0.3) * 2.4 / Math.min(aspect, 1));
+    // Sized like the flat page: the scene spans ~40% of the page's shorter
+    // dimension. The canvas is a 70vmin square (style.css), just large enough
+    // to hold the steam at any angle, so its pixels go to the cup and not to
+    // empty page. A wider FOV at the same distance keeps the same perspective.
+    const fov = 2 * Math.atan(Math.tan(0.3) * 1.68 / Math.min(aspect, 1));
     const viewProj = mat.multiply(mat.perspective(fov, aspect, 0.1, 50), mat.lookAt(eye, target, [0, 1, 0]));
     sceneData.set(viewProj, 0);
     sceneData.set(eye, 16); sceneData[19] = dark.matches ? 0.55 : 1.0;
