@@ -12,4 +12,4 @@ Served by GitHub Pages from `master`, behind Cloudflare. To preview locally:
 python3 -m http.server 8765
 ```
 
-Check changes with `npx html-validate index.html gpu/index.html 404.html` and `npx stylelint style.css gpu/style.css`.
+Check changes with `npx html-validate index.html gpu/index.html 404.html` and `npx stylelint style.css gpu/style.css`. `.github/workflows/check.yml` runs both on every push, and also validates the shaders with naga. It reports only: Pages publishes `master` whatever the result.

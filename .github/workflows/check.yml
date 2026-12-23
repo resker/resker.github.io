@@ -1,0 +1,28 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: HTML
+        run: npx --yes html-validate@11.30.0 index.html gpu/index.html 404.html
+      - name: CSS
+        run: npx --yes stylelint@18.2.0 style.css gpu/style.css
+      - name: JavaScript
+        run: node --check gpu/cup.js && node --check gpu/shaders.js
+      - name: WGSL
+        run: |
+          cargo install naga-cli --version 31.0.1 --locked
+          node .github/extract-shaders.mjs "$RUNNER_TEMP/wgsl"
+          naga --bulk-validate "$RUNNER_TEMP"/wgsl/*.wgsl
